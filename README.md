@@ -1,90 +1,207 @@
-#  CulturApp
+# CulturApp
 
-**CulturApp** es una aplicación web interactiva que permite **explorar, crear y visualizar eventos culturales en la ciudad de Medellín**.  
-Está diseñada para fomentar la participación ciudadana y el descubrimiento de actividades culturales locales.
-
----
-
-##  Características principales
-
--  **Mapa interactivo (Leaflet):**
-  - Permite seleccionar puntos del mapa para crear eventos.
-  - Los eventos se almacenan localmente (LocalStorage).
-  - Cada marcador contiene nombre, descripción, fecha y hora.
-
--  **Vista de Próximos Eventos:**
-  - Muestra todos los eventos registrados en una tabla.
-  - Se actualiza al recargar la página.
-  
--  **Gestión de usuario básica:**
-  - Acceso al perfil del usuario.
-  - Solo los usuarios autenticados pueden crear eventos.
-
--  **Interfaz moderna y responsive:**
-  - Colores cálidos y amigables.
-  - Diseño simple y claro, con transiciones suaves y estructura intuitiva.
+CulturApp es una aplicación web para **explorar, registrar y visualizar eventos culturales** en Medellín.
 
 ---
 
-##  Tecnologías utilizadas
+## Integrantes
 
-- **Vue 3 (Composition API)**
-- **Leaflet.js** (para el mapa interactivo)
-- **Vite** (entorno de desarrollo rápido)
-- **HTML5 + CSS3**
-- **LocalStorage** (para persistencia local de eventos)
+- **Sara Rúa García** 
+- **Santiago Gómez**
+- **Nicolás Rendón**
+---
+
+El proyecto está dividido en dos partes principales:
+
+1. **Backend:** API REST construida con **Flask** (Python) y base de datos SQL.
+2. **Frontend:** Aplicación **Vue 3** que consume la API y muestra eventos en tablas y en un mapa interactivo.
 
 ---
 
-##  Estructura del proyecto
+## Tecnologías
 
+- Backend: Python, Flask, Flask-CORS, SQLAlchemy
+- Base de datos: SQL Server (u otra compatible)
+- Frontend: Vue 3, Vite, Tailwind CSS, Leaflet (para mapas)
+- Comunicación: Axios para consumo de API
+- Gestión de dependencias: npm / pip
+
+---
+
+## Requisitos previos
+
+Antes de empezar, asegúrate de tener instalado:
+
+1. **Node.js** (v16 o superior) y **npm**
+2. **Python** (v3.9 o superior)
+3. **SQL Server** (o base de datos compatible)
+4. Navegador moderno (Chrome, Edge, Firefox)
+
+---
+
+## Instalación y configuración
+
+### 1️⃣ Clonar el repositorio
+
+```bash
+git clone https://github.com/sararuaga/CulturApp.git
+cd CulturApp
+```
+
+---
+
+### 2️⃣ Configurar el backend (Flask)
+
+1. Crear un **entorno virtual**:
+
+```bash
+python -m venv venv
+```
+
+2. Activar el entorno:
+
+- Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+- macOS/Linux:
+
+```bash
+source venv/bin/activate
+```
+
+3. Instalar dependencias de Python:
+
+```bash
+pip install -r requirements.txt
+```
+
+> **Nota:** `requirements.txt` debe incluir al menos:
+> ```
+> Flask
+> Flask-Cors
+> SQLAlchemy
+> pyodbc  # si usas SQL Server
+> ```
+
+4. Configurar la base de datos:
+
+- Edita el archivo de conexión a la base de datos en `app/config.py`.
+- Ejemplo:
+
+```python
+DATABASE_URL = "mssql+pyodbc://usuario:contraseña@localhost/SuBaseDatos?driver=ODBC+Driver+17+for+SQL+Server"
+```
+
+5. Ejecutar el backend:
+
+```bash
+python run.py
+```
+
+- Por defecto correrá en `http://localhost:5000`.
+
+---
+
+### 3️⃣ Configurar el frontend (Vue 3)
+
+1. Entrar a la carpeta del frontend:
+
+```bash
+cd src
+```
+
+2. Instalar dependencias:
+
+```bash
+npm install
+```
+
+> Asegúrate de tener **axios**, **vue-router**, **leaflet** y **tailwindcss** instalados.
+
+```bash
+npm install axios vue-router leaflet tailwindcss
+```
+
+3. Ejecutar el frontend:
+
+```bash
+npm run dev
+```
+
+- Por defecto se abrirá en `http://localhost:5173`.
+- Debe conectarse automáticamente al backend en `http://localhost:5000`.
+
+---
+
+## Estructura del proyecto
+
+```
 CulturApp/
 │
-├── src/
-│ ├── assets/ # Recursos estáticos (imágenes, íconos, etc.)
-│ ├── components/ # Componentes reutilizables
-│ ├── views/
-│ │ ├── HomeView.vue # Página principal con próximos eventos
-│ │ ├── MapaView.vue # Vista del mapa cultural
-│ │ ├── PerfilView.vue # Perfil de usuario
-│ ├── router/
-│ │ └── index.js # Configuración de rutas
-│ ├── App.vue # Componente raíz
-│ └── main.js # Punto de entrada principal
+├─ src/
+│  ├─ api.js          # Configuración de Axios
+│  ├─ main.js         # Entrada de Vue
+│  ├─ App.vue
+│  ├─ views/          # Vistas del frontend
+│  │   ├─ HomeView.vue
+│  │   ├─ MapaView.vue
+│  │   ├─ AgregarEventoView.vue
+│  │   ├─ PerfilView.vue
+│  │   ├─ LoginView.vue
+│  │   └─ RegisterView.vue
+│  └─ router/
+│      └─ index.js
 │
-├── package.json
-├── vite.config.js
-└── README.md
-
+├─ app/               # Backend Flask
+│  ├─ models.py
+│  ├─ controllers/
+│  ├─ run.py
+│  └─ config.py
+│
+├─ package.json       # Configuración de frontend
+├─ requirements.txt   # Dependencias de Python
+└─ README.md
+```
 
 ---
 
-##  Instalación y ejecución
+## Uso
 
-Sigue estos pasos para ejecutar el proyecto localmente:
+1. Ejecuta primero el **backend**: `python run.py`
+2. Ejecuta luego el **frontend**: `npm run dev`
+3. Abre tu navegador en `http://localhost:5173` para ver la app.
+4. Funcionalidades:
+   - Registrarte e iniciar sesión.
+   - Ver eventos en el **mapa** y en la **tabla de próximos eventos**.
+   - Agregar eventos desde el formulario o desde el mapa.
+   - Visualizar tu perfil y cerrar sesión.
 
-### 1. Clonar el repositorio
-```bash
-git clone https://github.com/sararuaga/Culturapp.git
+---
 
-cd Culturapp
+## Notas importantes
 
-npm install
+- Todos los eventos se guardan en la **base de datos** y se muestran en la app automáticamente.
+- No se usa **localStorage** para guardar datos permanentes.
+- Si cambias el **puerto del backend** o la URL, actualiza `src/api.js`:
 
-npm run dev
+```js
+import axios from "axios";
 
- Cómo funciona
+export const api = axios.create({
+  baseURL: "http://localhost:5000",
+});
+```
 
-En el Mapa Cultural, haz clic sobre cualquier punto del mapa.
+- Para producción, asegúrate de configurar correctamente **CORS** y la base de datos.
 
-Se abrirá un formulario donde podrás ingresar:
+---
 
-Nombre del evento
+## Dependencias principales
 
-Descripción
+- Frontend: `vue`, `vue-router`, `axios`, `leaflet`, `tailwindcss`
+- Backend: `Flask`, `Flask-Cors`, `SQLAlchemy`, `pyodbc`
 
-Fecha y hora
-
-El evento se guardará automáticamente en el almacenamiento local.
-
-En la vista de Inicio, podrás ver la tabla con todos los eventos registrados.
+---

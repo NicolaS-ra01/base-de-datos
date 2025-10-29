@@ -15,40 +15,44 @@
       </p>
     </form>
 
-    <p v-if="mensaje" class="mensaje">{{ mensaje }}</p>
+    <p v-if="mensaje" :class="mensajeClase">{{ mensaje }}</p>
   </div>
 </template>
 
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { api } from "../api"; // Axios configurado con baseURL
 
 const router = useRouter();
 const nombre = ref("");
 const email = ref("");
 const password = ref("");
 const mensaje = ref("");
+const mensajeClase = ref("mensaje"); // clase CSS para mostrar mensaje
 
-const register = () => {
-  const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
-  const existe = usuarios.find(u => u.email === email.value);
+const register = async () => {
+  try {
+    const response = await api.post("/auth/register", {
+      nombre: nombre.value,
+      email: email.value,
+      password: password.value
+    });
 
-  if (existe) {
-    mensaje.value = "⚠️ El usuario ya está registrado.";
-    return;
+    mensaje.value = "✅ Registro exitoso. Redirigiendo al login...";
+    mensajeClase.value = "mensaje-exito";
+
+    // Limpiar formulario
+    nombre.value = "";
+    email.value = "";
+    password.value = "";
+
+    setTimeout(() => router.push("/login"), 1200);
+  } catch (err) {
+    console.error(err);
+    mensaje.value = err.response?.data?.message || "⚠️ Error al registrar el usuario.";
+    mensajeClase.value = "mensaje-error";
   }
-
-  const nuevoUsuario = {
-    nombre: nombre.value,
-    email: email.value,
-    password: password.value,
-    fechaRegistro: new Date().toLocaleString()
-  };
-
-  usuarios.push(nuevoUsuario);
-  localStorage.setItem("usuarios", JSON.stringify(usuarios));
-  mensaje.value = "✅ Registro exitoso.";
-  setTimeout(() => router.push("/login"), 1200);
 };
 </script>
 
@@ -104,8 +108,15 @@ button:hover {
   font-weight: bold;
 }
 
-.mensaje {
+.mensaje-exito {
   margin-top: 1rem;
   color: green;
+  font-weight: bold;
+}
+
+.mensaje-error {
+  margin-top: 1rem;
+  color: red;
+  font-weight: bold;
 }
 </style>

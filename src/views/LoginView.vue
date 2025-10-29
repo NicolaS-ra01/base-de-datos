@@ -21,23 +21,29 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { api } from "../api"; // tu instancia Axios
 
 const router = useRouter();
 const email = ref("");
 const password = ref("");
 const error = ref("");
 
-const login = () => {
-  const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
-  const user = usuarios.find(u => u.email === email.value && u.password === password.value);
+// Ejemplo login
+const login = async () => {
+  try {
+    const response = await api.post("/auth/login", {
+      email: email.value,
+      password: password.value,
+    });
 
-  if (user) {
-    localStorage.setItem("usuarioActual", JSON.stringify(user));
-    router.push("/");
-  } else {
-    error.value = "Correo o contraseña incorrectos";
+    const { token, user } = response.data;
+    localStorage.setItem("token", token); // para futuras solicitudes
+    router.push("/"); // ir al home
+  } catch (err) {
+    error.value = err.response?.data?.message || "Correo o contraseña incorrectos";
   }
 };
+
 </script>
 
 <style scoped>

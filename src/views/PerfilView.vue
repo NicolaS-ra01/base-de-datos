@@ -41,14 +41,23 @@ export default {
     };
   },
   mounted() {
-    const usuarioGuardado = localStorage.getItem("usuarioActual");
-    if (usuarioGuardado) {
-      this.usuario = JSON.parse(usuarioGuardado);
-    }
+    this.cargarUsuario();
   },
   methods: {
+    async cargarUsuario() {
+      try {
+        const token = localStorage.getItem("token");
+        const response = await api.get("/users/me", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        this.usuario = response.data;
+      } catch (err) {
+        console.error(err);
+        this.usuario = null;
+      }
+    },
     cerrarSesion() {
-      localStorage.removeItem("usuarioActual");
+      localStorage.removeItem("token");
       this.usuario = null;
       this.$router.push("/login");
     }

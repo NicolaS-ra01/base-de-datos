@@ -22,16 +22,16 @@
           <tr>
             <th>Nombre</th>
             <th>Descripción</th>
-            <th>Fecha</th>
+            <th>Fecha inicio</th>
             <th>Hora</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(event, index) in eventos" :key="index">
-            <td>{{ event.title }}</td>
-            <td>{{ event.description }}</td>
-            <td>{{ event.date }}</td>
-            <td>{{ event.time }}</td>
+            <td>{{ event.titulo }}</td>
+            <td>{{ event.descripcion }}</td>
+            <td>{{ event.fecha_inicio }}</td>
+            <td>{{ event.hora || '—' }}</td>
           </tr>
         </tbody>
       </table>
@@ -44,6 +44,7 @@
 <script setup>
 import { useRouter } from "vue-router";
 import { ref, onMounted } from "vue";
+import { api } from "../api"; // Tu instancia Axios
 
 const router = useRouter();
 const eventos = ref([]);
@@ -57,11 +58,20 @@ function goToProfile() {
   router.push("/perfil");
 }
 
-// Cargar eventos desde localStorage
+// Cargar eventos desde la API
 onMounted(() => {
-  const dataGuardada = JSON.parse(localStorage.getItem("eventMarkers")) || [];
-  eventos.value = dataGuardada;
+  cargarEventos();
 });
+
+async function cargarEventos() {
+  try {
+    const response = await api.get("/events/");
+    eventos.value = response.data;
+  } catch (err) {
+    console.error(err);
+  }
+}
+
 </script>
 
 <style scoped>

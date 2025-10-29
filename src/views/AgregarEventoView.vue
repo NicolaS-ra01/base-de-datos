@@ -3,7 +3,7 @@
     <h1 class="text-3xl font-bold text-orange-600 mb-6">Agregar Evento Manualmente</h1>
 
     <form
-      @submit.prevent="agregarEvento"
+      @submit.prevent="crearEvento"
       class="bg-white shadow-lg rounded-2xl p-6 w-full max-w-md space-y-4"
     >
       <div>
@@ -28,9 +28,9 @@
       </div>
 
       <div>
-        <label class="block text-gray-700 font-semibold mb-2">Fecha</label>
+        <label class="block text-gray-700 font-semibold mb-2">Fecha de inicio</label>
         <input
-          v-model="nuevoEvento.fecha"
+          v-model="nuevoEvento.fecha_inicio"
           type="date"
           required
           class="w-full border border-orange-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400"
@@ -38,10 +38,10 @@
       </div>
 
       <div>
-        <label class="block text-gray-700 font-semibold mb-2">Hora</label>
+        <label class="block text-gray-700 font-semibold mb-2">Fecha de fin</label>
         <input
-          v-model="nuevoEvento.hora"
-          type="time"
+          v-model="nuevoEvento.fecha_fin"
+          type="date"
           required
           class="w-full border border-orange-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400"
         />
@@ -76,6 +76,8 @@
 </template>
 
 <script>
+import { api } from "../api";
+
 export default {
   name: "AgregarEventoView",
   data() {
@@ -83,25 +85,23 @@ export default {
       nuevoEvento: {
         titulo: "",
         descripcion: "",
-        fecha: "",
-        hora: "",
+        fecha_inicio: "",
+        fecha_fin: "",
         ubicacion: "",
       },
     };
   },
   methods: {
-    agregarEvento() {
-      const eventosGuardados = JSON.parse(localStorage.getItem("eventos")) || [];
-      const eventoConUsuario = {
-        ...this.nuevoEvento,
-        usuario: JSON.parse(localStorage.getItem("usuarioActual"))?.nombre || "Anónimo",
-        id: Date.now(),
-      };
-      eventosGuardados.push(eventoConUsuario);
-      localStorage.setItem("eventos", JSON.stringify(eventosGuardados));
-
-      alert("✅ Evento agregado con éxito");
-      this.$router.push("/");
+    async crearEvento() {
+      try {
+        const response = await api.post("/events/", this.nuevoEvento);
+        alert(`Evento "${response.data.titulo}" creado correctamente.`);
+        // Limpiar formulario
+        this.nuevoEvento = { titulo: "", descripcion: "", fecha_inicio: "", fecha_fin: "", ubicacion: "" };
+      } catch (err) {
+        console.error(err);
+        alert("Error al crear el evento.");
+      }
     },
   },
 };

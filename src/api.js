@@ -1,7 +1,7 @@
 // src/api.js
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000'; // Asegúrate de que coincida con tu Flask
+const API_URL = 'http://127.0.0.1:8000'; // URL del nuevo backend de FastAPI
 
 export const api = axios.create({
   baseURL: API_URL,

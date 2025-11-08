@@ -1,51 +1,70 @@
 <template>
   <div class="auth-container">
     <h2>Iniciar Sesión</h2>
-    <form @submit.prevent="loginUser">
+    <form @submit.prevent="login">
       <input v-model="email" type="email" placeholder="Correo" required />
       <input v-model="password" type="password" placeholder="Contraseña" required />
-      <button type="submit">Entrar</button>
+      <button type="submit">Iniciar Sesión</button>
     </form>
-    <p>¿No tienes cuenta? 
-      <router-link to="/register" class="register-link">Regístrate</router-link>
-    </p>
+    <p v-if="error" class="error-message">{{ error }}</p>
+    <p>¿No tienes cuenta? <router-link to="/register">Regístrate</router-link></p>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { api } from '../api'
 
 const email = ref('')
 const password = ref('')
+const error = ref('') // Para mostrar mensajes de error en el template
 const router = useRouter()
 
-function loginUser() {
-  const users = JSON.parse(localStorage.getItem('users')) || []
-  const user = users.find(u => u.email === email.value && u.password === password.value)
+async function login() {
+  error.value = '' // Limpiamos errores previos
+  try {
+    const response = await api.post('/api/login', {
+      email: email.value,
+      password: password.value,
+    });
 
-  if (user) {
-    localStorage.setItem('loggedUser', JSON.stringify(user))
-    alert('Inicio de sesión exitoso 🎉')
-    router.push('/')
-  } else {
-    alert('Credenciales incorrectas')
+    // El backend devuelve el objeto del usuario, lo guardamos en localStorage
+    localStorage.setItem('currentUser', JSON.stringify(response.data));
+    
+    alert('Inicio de sesión exitoso ✅');
+    router.push('/'); // Redirigimos al home
+
+  } catch (err) {
+    console.error("Error en el inicio de sesión:", err);
+    // Usamos el mensaje de error que nos envía la API de FastAPI
+    error.value = err.response?.data?.detail || 'Ocurrió un error inesperado.';
+    alert(error.value); // También mostramos una alerta para el usuario
   }
 }
 </script>
 
 <style scoped>
 .auth-container {
-  background: white;
+  background: #fffaf3;
   padding: 2rem;
   border-radius: 12px;
   width: 300px;
   margin: 60px auto;
   text-align: center;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  color: #4b2e05;
 }
-.register-link {
-  color: #ea580c;
+.error-message {
+  color: #ef4444;
+  margin-top: 1rem;
+}
+a {
+  color: #f97316;
   font-weight: 600;
 }
+/* Estilos unificados */
+input { width: 100%; margin: 8px 0; padding: 10px; border: 1px solid #e5b17f; border-radius: 8px; }
+button { background: #f97316; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+button:hover { background: #ea580c; }
 </style>

@@ -33,8 +33,8 @@ const mensajeClase = ref("mensaje"); // clase CSS para mostrar mensaje
 
 const register = async () => {
   try {
-    const response = await api.post("/auth/register", {
-      nombre: nombre.value,
+    const response = await api.post("/api/register", {
+      name: nombre.value,
       email: email.value,
       password: password.value
     });

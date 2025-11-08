@@ -14,13 +14,14 @@ CulturApp es una aplicación web para **explorar, registrar y visualizar eventos
 El proyecto está dividido en dos partes principales:
 
 1. **Backend:** API REST construida con **Flask** (Python) y base de datos SQL.
-2. **Frontend:** Aplicación **Vue 3** que consume la API y muestra eventos en tablas y en un mapa interactivo.
+2. **Frontend:** Aplicación **Vue 3** que consume la API y muestra eventos en tablas y en un mapa interactivo. **FastAPI** (Python) y base de datos SQL Server.
+2. **Frontend:** Aplicación **Vue 3** (con Vite) que consume la API y muestra eventos en tablas y en un mapa interactivo.
 
 ---
 
 ## Tecnologías
 
-- Backend: Python, Flask, Flask-CORS, SQLAlchemy
+- Backend: Python, FastAPI, SQLAlchemy, PyODBC
 - Base de datos: SQL Server (u otra compatible)
 - Frontend: Vue 3, Vite, Tailwind CSS, Leaflet (para mapas)
 - Comunicación: Axios para consumo de API
@@ -50,7 +51,7 @@ cd CulturApp
 
 ---
 
-### 2️⃣ Configurar el backend (Flask)
+### 2️⃣ Configurar el backend (FastAPI)
 
 1. Crear un **entorno virtual**:
 

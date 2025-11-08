@@ -16,7 +16,7 @@
         <textarea v-model="form.descripcion" placeholder="Describe el evento..."></textarea>
 
         <label>Fecha:</label>
-        <input v-model="form.fecha_inicio" type="date" />
+        <input v-model="form.fecha" type="date" />
 
         <label>Hora:</label>
         <input v-model="form.hora" type="time" />
@@ -45,10 +45,10 @@ export default {
       form: {
         titulo: "",
         descripcion: "",
-        fecha_inicio: "",
+        fecha: "",
         hora: "",
-        lat: null,
-        lng: null,
+        latitud: null,
+        longitud: null,
       },
     };
   },
@@ -62,39 +62,57 @@ export default {
     this.cargarEventos(); // cargar eventos desde API
 
     this.map.on("click", (e) => {
-      this.form.lat = e.latlng.lat;
-      this.form.lng = e.latlng.lng;
+      // Verificamos si el usuario ha iniciado sesión ANTES de mostrar el formulario
+      const currentUser = localStorage.getItem("currentUser");
+      if (!currentUser) {
+        alert("Debes iniciar sesión para poder crear un evento.");
+        return;
+      }
+
+      this.form.latitud = e.latlng.lat;
+      this.form.longitud = e.latlng.lng;
       this.showForm = true;
     });
   },
   methods: {
     async saveEvent() {
-      const { titulo, descripcion, fecha_inicio, hora, lat, lng } = this.form;
-      if (!titulo || !descripcion || !fecha_inicio) {
+      const { titulo, descripcion, fecha, hora, latitud, longitud } = this.form;
+      if (!titulo || !descripcion || !fecha) {
         alert("Por favor completa todos los campos.");
         return;
       }
 
       try {
-        const response = await api.post("/events/", {
+        // Obtenemos el usuario actual de localStorage para enviar su ID
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        if (!currentUser || !currentUser.id) {
+          alert("Error de autenticación. Por favor, inicia sesión de nuevo.");
+          return;
+        }
+
+        // El endpoint ahora es /api/events/
+        const response = await api.post("/api/events", {
           titulo,
           descripcion,
-          fecha_inicio,
+          fecha,
           hora,
-          ubicacion: `Lat:${lat}, Lng:${lng}`,
+          latitud,
+          longitud,
+          ubicacion: "Ubicación desde el mapa", // Puedes mejorarlo después
+          creado_por: currentUser.id // ¡Enviamos el ID del creador!
         });
 
         const nuevoEvento = response.data;
 
-        L.marker([lat, lng])
+        L.marker([latitud, longitud])
           .addTo(this.map)
           .bindPopup(
-            `<b>${nuevoEvento.titulo}</b><br>${nuevoEvento.descripcion}<br>${nuevoEvento.fecha_inicio} ${nuevoEvento.hora || ''}`
+            `<b>${nuevoEvento.titulo}</b><br>${nuevoEvento.descripcion_corta}<br>${nuevoEvento.fecha} ${nuevoEvento.hora || ''}`
           );
 
         this.markers.push(nuevoEvento);
         this.showForm = false;
-        this.form = { titulo: "", descripcion: "", fecha_inicio: "", hora: "", lat: null, lng: null };
+        this.form = { titulo: "", descripcion: "", fecha: "", hora: "", latitud: null, longitud: null };
 
         alert("✅ Evento agregado correctamente.");
       } catch (err) {
@@ -104,28 +122,20 @@ export default {
     },
     cancelEvent() {
       this.showForm = false;
-      this.form = { titulo: "", descripcion: "", fecha_inicio: "", hora: "", lat: null, lng: null };
+      this.form = { titulo: "", descripcion: "", fecha: "", hora: "", latitud: null, longitud: null };
     },
     async cargarEventos() {
       try {
-        const response = await api.get("/events/");
+        // El endpoint ahora es /api/events/
+        const response = await api.get("/api/events");
         const eventos = response.data;
 
-        eventos.forEach((e) => {
-          let lat = 6.2442, lng = -75.5812;
-          if (e.ubicacion?.includes("Lat") && e.ubicacion?.includes("Lng")) {
-            const match = e.ubicacion.match(/Lat:\s*([0-9.-]+),\s*Lng:\s*([0-9.-]+)/);
-            if (match) {
-              lat = parseFloat(match[1]);
-              lng = parseFloat(match[2]);
-            }
+        eventos.forEach((evento) => {
+          if (evento.latitud && evento.longitud) {
+            L.marker([evento.latitud, evento.longitud])
+              .addTo(this.map)
+              .bindPopup(`<b>${evento.titulo}</b><br>${evento.descripcion_corta}<br>${evento.fecha} ${evento.hora || ''}`);
           }
-
-          L.marker([lat, lng])
-            .addTo(this.map)
-            .bindPopup(`<b>${e.titulo}</b><br>${e.descripcion}<br>${e.fecha_inicio} ${e.hora || ''}`);
-
-          this.markers.push(e);
         });
       } catch (err) {
         console.error("Error al cargar eventos:", err);
@@ -137,8 +147,11 @@ export default {
 
 <style scoped>
 /* Mantener estilos de tu versión anterior */
+.mapa-view h1 { font-size: 2rem; font-weight: bold; color: #f97316; }
+.mapa-view p { color: #4b2e05; margin-bottom: 1rem; }
 .mapa-view { text-align: center; padding: 1.5rem; color: #4b2e05; }
-#map { width: 90%; height: 450px; margin: 1rem auto; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 0; }
+/* --- CORRECCIÓN CLAVE --- */
+#map { width: 90%; height: 60vh; margin: 1rem auto; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 0; }
 .form-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:999; }
 .form-card { background:#fffaf3; padding:1.5rem; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.3); width:320px; text-align:left; color:#4b2e05; }
 .form-card h3 { text-align:center; margin-bottom:1rem; color:#d66b1a; }
